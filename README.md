@@ -486,6 +486,21 @@ Keep the design constraints in mind: native Win32, no webview, no background
 services, and no dependency that does not earn its weight. Windows 11 Acrylic
 uses DWM and DirectComposition; that is the only GPU-backed path in the app.
 
+## Code signing policy
+
+FacetWin uses free code signing provided by [SignPath.io](https://signpath.io),
+with the certificate issued by the
+[SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [@mohannad-mamo](https://github.com/mohannad-mamo)
+- Approvers: [@mohannad-mamo](https://github.com/mohannad-mamo)
+
+Each release is reviewed and approved before it is signed.
+
+This program will not transfer any information to other networked systems unless
+specifically requested by the user or the person installing or operating it.
+See [Privacy](#privacy).
+
 ## Support
 
 FacetWin is free and open source, with no accounts, ads or telemetry. If it saves
