@@ -1,0 +1,7 @@
+/target
+*.pdb
+*.ilk
+.DS_Store
+/tools/logo-render/target
+/dist
+
