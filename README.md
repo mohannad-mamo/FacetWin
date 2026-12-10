@@ -28,6 +28,19 @@ Vorssaint project. The goal is the same idea — the everyday utilities that
 usually arrive as a dozen separate apps, behind one small tray icon that stays
 out of the way.
 
+## Screenshots
+
+| Sleep | System |
+|:---:|:---:|
+| ![Sleep tab](docs/assets/screenshots/sleep.png) | ![System tab](docs/assets/screenshots/system.png) |
+| **Network** | **Power** |
+| ![Network tab](docs/assets/screenshots/network.png) | ![Power tab](docs/assets/screenshots/power.png) |
+| **Theme** | |
+| ![Theme tab](docs/assets/screenshots/theme.png) | |
+
+The Disks tab is not shown publicly because it exposes hardware and free-space
+details of the development machine.
+
 ## Features
 
 **One tray icon, seven tabs**
