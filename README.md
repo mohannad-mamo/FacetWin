@@ -195,8 +195,8 @@ The code also builds natively for Windows on Arm:
 cargo build --release --target aarch64-pc-windows-gnullvm
 ```
 
-The Store package currently targets x64; the Arm64 package is not built or
-uploaded yet.
+The current Store package targets x64. An Arm64 package builds from the same
+source and was validated locally; it is not uploaded yet.
 
 Development helpers:
 
