@@ -107,7 +107,7 @@ benchmark script and comparisons will be added later.
 | Working set, hidden after the panel is trimmed | **~1-3 MB** |
 | Private commit, hidden | **~57-66 MB** (D3D runtime, paged out) |
 | Working set, first open | **~47-60 MB** |
-| Working set, later opens | **~13-15 MB** |
+| Working set, later opens | **~12-15 MB** |
 | GPU memory while visible | **~15 MB dedicated, ~2.5 MB shared** |
 | CPU while hidden | **~0.1% of one core** (timer wakeups only) |
 | CPU while visible | **Sleep ~0%; Power/System/Network ~0.6-1%; Disks ~1-2%** |
