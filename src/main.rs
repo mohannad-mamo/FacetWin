@@ -219,6 +219,11 @@ fn main() {
         }
         app(|app| app.start_theme_scheduler());
 
+        // A tray-only app looks broken on first launch; show the panel once.
+        if !test_mode && app(|app| app.first_run) {
+            app(|app| app.show_panel());
+        }
+
         // Development aid: launch straight into a specific panel tab.
         let args: Vec<String> = std::env::args().collect();
         let tab = parse_tab(&args);

@@ -18,10 +18,17 @@
 </p>
 
 > **Status:** early development. The tray shell and all seven tabs work, and the
-> app is usable day to day. Detailed feature docs and repeatable benchmarks are
-> being added next.
+> app is usable day to day. Microsoft Store MSIX certification is the next
+> milestone. Detailed feature docs and repeatable benchmarks are being added
+> next.
 
-FacetWin is an independent, native Windows app inspired by
+> **Microsoft Store:** [FacetWin](https://apps.microsoft.com/detail/9PFXNJF0JPZW)
+> (MSIX; not yet submitted). The Store signs the package after review, so
+> there is no separate certificate to install and no standalone installer to
+> download.
+
+FacetWin is an independent, native Windows app and part of the
+[MO Apps](https://mo-apps.net) family. It is inspired by
 [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for macOS. It is not a
 port: no upstream code is used, and it is not affiliated with or endorsed by the
 Vorssaint project. The goal is the same idea — the everyday utilities that
@@ -47,7 +54,7 @@ details of the development machine.
 
 | Tab | What it does |
 |---|---|
-| **Sleep** | Keep awake for 30 min / 1 h / 2 h / indefinitely, live countdown, Sleep now, Lock, and *keep going with the lid closed* on laptops |
+| **Sleep** | Keep awake for 30 min / 1 h / 2 h / indefinitely, live countdown, Sleep now, Lock, and lid-close keep-awake on laptops (administrator; not in the Store package) |
 | **System** | CPU, GPU and memory tiles, CPU + GPU sparkline, memory pressure, expandable top processes by CPU or RAM, uptime and process count |
 | **Network** | Live download/upload rates, dual-line throughput graph, session totals, active adapter and link speed |
 | **Disks** | Per-volume cards with a drive-type icon (NVMe, SSD, HDD, SD, USB); read/write throughput graph; model name, free/total and usage; NVMe temperature, health and lifetime bytes; SATA health and since-boot totals; hover a health label for what it means |
@@ -154,6 +161,22 @@ is a trademark of its author; the FacetWin name, logo and visual identity belong
 to this project. The upstream project is GPL-3.0-or-later, and FacetWin is
 released under the same license.
 
+## Install
+
+FacetWin is distributed as an MSIX package through the Microsoft Store:
+
+- **Store listing:** [apps.microsoft.com/detail/9PFXNJF0JPZW](https://apps.microsoft.com/detail/9PFXNJF0JPZW)
+- **Store ID:** `9PFXNJF0JPZW`
+- **Package identity:** `MO-Apps.FacetWin`
+- **Package family name:** `MO-Apps.FacetWin_5j5pww6wyqrs6`
+
+The Store re-signs the package after certification, so there is no certificate
+for users to install and no standalone installer. Windows 11 22H2 (build 22621)
+or newer is required; Windows 10 is not supported.
+
+For local MSIX testing without the Store, see
+[`packaging/README.md`](packaging/README.md).
+
 ## Build and run
 
 Requirements: Windows 11 22H2 (build 22621) or newer, and Rust 1.88+ (MSVC or
@@ -187,7 +210,7 @@ cargo test
 cargo clippy --bin facetwin --all-targets -- -D warnings
 ```
 
-`cargo test` runs the 59 unit tests plus the two executable-level UI tests. The
+`cargo test` runs the 61 unit tests plus the two executable-level UI tests. The
 UI tests open the real panel for a few seconds, click every tab, verify the
 window sizes, exercise hover repainting and quit cleanly. They use an isolated
 temporary `APPDATA` and a unique instance name, so they do not touch an
@@ -238,22 +261,28 @@ Disk sensors are a different story, and are implemented:
 - **Taskbar-aware layout.** `SHAppBarMessage(ABM_GETTASKBARPOS)` decides whether
   the tab rail and panel anchor to the top or bottom edge.
 - **Unsafe is confined to the platform boundary.** Every `unsafe` block is a
-  Win32/COM call, a raw DIB or SMART buffer, a PDH array, the window procedure,
-  or the two `Send`/`Sync` assertions that document the single-UI-thread model.
-  Layout, state, scheduling, formatting and the clipboard model are safe Rust.
+  Win32/COM call, a raw DIB or SMART buffer, a PDH array, or the window
+  procedure. Layout, state, scheduling, formatting and the clipboard model are
+  safe Rust.
 
 ## Privacy
 
 FacetWin has no accounts, no telemetry and no analytics, and it makes no network
-requests.
+requests. The public MO Apps policy is
+<https://mo-apps.net/privacy/#facetwin>; the detailed app policy is
+[PRIVACY.md](PRIVACY.md).
 
-- Clipboard history lives in a local JSON file and is cleared from **Tools**.
+- Clipboard history is enabled by default and can be turned off in **Tools**.
+  Entries live in a local JSON file and are cleared from **Tools**.
 - Sunrise and sunset are calculated locally from a city chosen from a built-in
   list; the Windows location service is never used.
 - The lid option changes the active power plan's lid action while a keep-awake
   session runs and restores the previous values when it ends.
 - Changing the Windows theme uses the shell's own `.theme` handler; nothing is
   uploaded.
+
+FacetWin does not transfer any information to other networked systems unless
+specifically requested by the user.
 
 ## Data
 
@@ -265,6 +294,14 @@ requests.
 Plain JSON, safe to back up, inspect or delete. On first launch after the rename,
 settings and history are copied from `%APPDATA%\VorssaintWin` (left in place as
 a backup), and an existing start-with-Windows entry is moved to the new name.
+
+The Store package is a full-trust MSIX app and uses the same
+`%APPDATA%\FacetWin` path. Uninstalling the package removes the app but does not
+delete these files; delete the folder to reset FacetWin completely. The
+start-with-Windows setting is a package startup task, so it is removed with the
+package. If you previously used the portable build, turn off its start-with-
+Windows option before installing the Store package; both builds use the same
+single-instance name and settings folder.
 
 ## Architecture
 
@@ -279,6 +316,11 @@ src/
   ui.rs        chrome, tab rail, per-tab rendering, GDI painting and hit map
   tray.rs      Shell_NotifyIcon wrapper and native context menu
   win32.rs     Win32 helpers: clipboard, registry, DPI, power, theme, icons
+packaging/
+  AppxManifest.xml  Microsoft Store identity, startup task, full-trust entry
+  package.ps1       build, stage, generate assets and register a dev MSIX
+  pack-msix.ps1     build the unsigned Store .msix (MakeAppx, auto-download)
+  make-assets.ps1   derive Store tile PNGs from assets/icon.ico
 tools/
   logo-render/ renders design/logo.svg into assets/icon.ico
 build.rs       embeds the application icon into the executable
@@ -317,7 +359,7 @@ current no-network rule by accident.
 
 - [x] Keep awake for 30 min / 1 h / 2 h / indefinitely
 - [x] Live countdown, Sleep now and Lock
-- [x] Lid-close keep-awake on laptops (requires administrator)
+- [x] Lid-close keep-awake on laptops (requires administrator; portable build only, not the Store MSIX)
 - [ ] Keep awake while selected apps are running
 - [ ] Keep awake while on AC power or while an external display is connected
 - [ ] Battery health and cycle count
@@ -426,7 +468,7 @@ current no-network rule by accident.
 - [ ] Super key / Caps Lock modifier
 - [ ] Central shortcut manager
 
-These need low-level input hooks. They work in the full-trust EXE, but Windows
+These need low-level input hooks. They work in the full-trust build, but Windows
 UIPI can limit interaction with elevated apps.
 
 ### Capture and create
@@ -450,7 +492,8 @@ UIPI can limit interaction with elevated apps.
 - [ ] Port manager
 
 Some of these need administrator rights for machine-wide changes. They work in
-the EXE with a UAC prompt.
+a portable EXE with a UAC prompt; the Store MSIX runs at medium integrity and
+cannot elevate.
 
 ### Dynamic Island and AI
 
@@ -461,12 +504,13 @@ the EXE with a UAC prompt.
 ### Platform limits
 
 - **Administrator features** - lid-close override, machine-wide cleanup and some
-  uninstall/power operations. These require the EXE to run with a UAC prompt.
+  uninstall/power operations. These require a portable EXE running with a UAC
+  prompt; the Store MSIX cannot elevate.
 - **Drivers** - fan control, audio boost and CPU/RAM temperatures. These require
   a kernel driver or vendor SDK and are not planned.
 - **macOS shell features** - Dock previews, Dock clicks and Spaces have no stable
   Windows equivalent.
-- **Input hooks** - keyboard and mouse features work in a full-trust EXE but
+- **Input hooks** - keyboard and mouse features work in the full-trust build but
   cannot drive elevated windows because of UIPI.
 
 ## Contributing
@@ -486,20 +530,29 @@ Keep the design constraints in mind: native Win32, no webview, no background
 services, and no dependency that does not earn its weight. Windows 11 Acrylic
 uses DWM and DirectComposition; that is the only GPU-backed path in the app.
 
-## Code signing policy
+## Distribution and signing
 
-FacetWin uses free code signing provided by [SignPath.io](https://signpath.io),
-with the certificate issued by the
-[SignPath Foundation](https://signpath.org).
+FacetWin is distributed as an MSIX package through the Microsoft Store:
+[FacetWin](https://apps.microsoft.com/detail/9PFXNJF0JPZW).
 
-- Committers and reviewers: [@mohannad-mamo](https://github.com/mohannad-mamo)
-- Approvers: [@mohannad-mamo](https://github.com/mohannad-mamo)
+Microsoft re-signs the package after Store certification. There is no separate
+code-signing certificate to buy or install, and Store installs do not trigger
+SmartScreen warnings. Source builds are unsigned; this repository does not
+publish signed standalone binaries.
 
-Each release is reviewed and approved before it is signed.
+The package identity is fixed by Partner Center:
 
-This program will not transfer any information to other networked systems unless
-specifically requested by the user or the person installing or operating it.
-See [Privacy](#privacy).
+| Field | Value |
+|---|---|
+| Package/Identity/Name | `MO-Apps.FacetWin` |
+| Package/Identity/Publisher | `CN=8C44CE7B-9280-47BE-84D5-64EA46D7998E` |
+| PublisherDisplayName | `MO-Apps` |
+| Package family name | `MO-Apps.FacetWin_5j5pww6wyqrs6` |
+| Store ID | `9PFXNJF0JPZW` |
+
+Changing any of these after the first Store submission would create a different
+app identity. See [`packaging/README.md`](packaging/README.md) for the local
+package workflow.
 
 ## Support
 

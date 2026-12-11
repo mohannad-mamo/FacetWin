@@ -5,24 +5,28 @@
 use std::path::PathBuf;
 use std::ptr::null_mut;
 
+use windows::ApplicationModel::{StartupTask, StartupTaskState};
+use windows::Foundation::{AsyncStatus, IAsyncOperation};
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
 };
+use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Power::*;
 use windows::Win32::System::ProcessStatus::{EmptyWorkingSet, EnumProcesses};
 use windows::Win32::System::Shutdown::LockWorkStation;
 use windows::Win32::System::SystemInformation::{GetLocalTime, GetSystemTime};
 use windows::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentProcessId, OpenProcess, PROCESS_NAME_WIN32,
-    PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW, Sleep,
 };
 use windows::Win32::UI::Shell::{
     ABE_BOTTOM, ABE_LEFT, ABE_RIGHT, ABE_TOP, ABM_GETTASKBARPOS, APPBARDATA, SHAppBarMessage,
     SHERB_NOCONFIRMATION, SHERB_NOPROGRESSUI, SHERB_NOSOUND, SHEmptyRecycleBinW, ShellExecuteW,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{GUID, PCWSTR, PWSTR, w};
+use windows::core::{GUID, HSTRING, PCWSTR, PWSTR, RuntimeType, w};
 use windows_registry::{CURRENT_USER, LOCAL_MACHINE};
 
 /// NUL-terminated UTF-16 buffer.
@@ -76,9 +80,23 @@ pub fn migrate_legacy_data() {
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const RUN_VALUE: &str = "FacetWin";
+const STARTUP_TASK_ID: &str = "FacetWin";
+
+/// True when this process has package identity. A packaged app must use the
+/// manifest startup task instead of the Run key: MSIX redirects the Run key
+/// write to the package's private hive, so Windows never sees it.
+pub fn is_packaged() -> bool {
+    let mut length = 0u32;
+    // SAFETY: With a null buffer the call only reports the required length.
+    let status = unsafe { GetCurrentPackageFullName(&mut length, None) };
+    status != APPMODEL_ERROR_NO_PACKAGE
+}
 
 /// Moves an existing start-with-Windows entry to the new value name.
 pub fn migrate_legacy_autostart() {
+    if is_packaged() {
+        return;
+    }
     if !run_value_exists("Vorssaint") || run_value_exists("FacetWin") {
         return;
     }
@@ -415,10 +433,22 @@ fn read_reg_dword(path: &str, name: &str) -> Option<u32> {
 }
 
 pub fn autostart_enabled() -> bool {
+    if is_packaged() {
+        return startup_task()
+            .and_then(|task| task.State().ok())
+            .is_some_and(startup_task_enabled);
+    }
     run_value_exists(RUN_VALUE)
 }
 
 pub fn set_autostart(enabled: bool) -> bool {
+    if is_packaged() {
+        return set_startup_task(enabled);
+    }
+    set_run_autostart(enabled)
+}
+
+fn set_run_autostart(enabled: bool) -> bool {
     let Ok(key) = CURRENT_USER.create(RUN_KEY) else {
         return false;
     };
@@ -432,6 +462,48 @@ pub fn set_autostart(enabled: bool) -> bool {
         let _ = key.remove_value(RUN_VALUE);
         true
     }
+}
+
+fn startup_task_enabled(state: StartupTaskState) -> bool {
+    state == StartupTaskState::Enabled || state == StartupTaskState::EnabledByPolicy
+}
+
+fn startup_task() -> Option<StartupTask> {
+    // SAFETY: CoInitializeEx is idempotent per thread; an existing apartment
+    // returns an error that is safe to ignore for WinRT activation.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+    }
+    let operation = StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID)).ok()?;
+    wait_operation(&operation)
+}
+
+fn set_startup_task(enabled: bool) -> bool {
+    let Some(task) = startup_task() else {
+        return false;
+    };
+    if enabled {
+        let Ok(operation) = task.RequestEnableAsync() else {
+            return false;
+        };
+        return wait_operation(&operation).is_some_and(startup_task_enabled);
+    }
+    task.Disable().is_ok()
+}
+
+fn wait_operation<T: RuntimeType + 'static>(operation: &IAsyncOperation<T>) -> Option<T> {
+    for _ in 0..400 {
+        let status = operation.Status().ok()?;
+        if status == AsyncStatus::Completed {
+            return operation.GetResults().ok();
+        }
+        if status == AsyncStatus::Canceled || status == AsyncStatus::Error {
+            return None;
+        }
+        // SAFETY: Sleep only yields the current thread.
+        unsafe { Sleep(25) };
+    }
+    None
 }
 
 /// The Windows build number, read from the registry. `None` when the value
@@ -789,6 +861,20 @@ mod tests {
     fn embedded_icon_loads() {
         assert!(app_icon(16).is_some());
         assert!(app_icon(32).is_some());
+    }
+
+    #[test]
+    fn startup_task_states_map_to_enabled() {
+        assert!(startup_task_enabled(StartupTaskState::Enabled));
+        assert!(startup_task_enabled(StartupTaskState::EnabledByPolicy));
+        assert!(!startup_task_enabled(StartupTaskState::Disabled));
+        assert!(!startup_task_enabled(StartupTaskState::DisabledByUser));
+        assert!(!startup_task_enabled(StartupTaskState::DisabledByPolicy));
+    }
+
+    #[test]
+    fn test_binary_has_no_package_identity() {
+        assert!(!is_packaged());
     }
 
     #[test]

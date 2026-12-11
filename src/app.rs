@@ -433,6 +433,7 @@ pub struct App {
     pub msg_hwnd: HWND,
     pub panel_hwnd: HWND,
     pub settings: Settings,
+    pub first_run: bool,
     pub clipboard: ClipboardStore,
     pub mode: KeepAwakeMode,
     pub awake_deadline: Option<Instant>,
@@ -468,6 +469,7 @@ pub struct App {
 
 impl App {
     pub fn new(msg_hwnd: HWND, panel_hwnd: HWND) -> Self {
+        let first_run = !Settings::path().exists();
         if std::env::var_os("FACETWIN_TEST").is_none() {
             win32::migrate_legacy_data();
             win32::migrate_legacy_autostart();
@@ -484,6 +486,7 @@ impl App {
             panel_hwnd,
             clipboard,
             settings,
+            first_run,
             mode: KeepAwakeMode::Off,
             awake_deadline: None,
             hover: None,
@@ -503,7 +506,9 @@ impl App {
                 metrics.start();
                 metrics
             },
-            lid_present: win32::lid_present() || std::env::var_os("FACETWIN_FAKE_LID").is_some(),
+            // The Store package cannot elevate, so the lid override is portable-only.
+            lid_present: (!win32::is_packaged() && win32::lid_present())
+                || std::env::var_os("FACETWIN_FAKE_LID").is_some(),
             theme_view: ThemeView::Main,
             location_scroll: 0,
             system_apps_expanded: false,
@@ -527,6 +532,7 @@ impl App {
             msg_hwnd: HWND::default(),
             panel_hwnd: HWND::default(),
             settings: Settings::default(),
+            first_run: false,
             clipboard: ClipboardStore { items: Vec::new() },
             mode: KeepAwakeMode::Off,
             awake_deadline: None,
