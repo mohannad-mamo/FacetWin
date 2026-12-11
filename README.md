@@ -189,6 +189,15 @@ cargo build --release
 .\target\release\facetwin.exe
 ```
 
+The code also builds natively for Windows on Arm:
+
+```powershell
+cargo build --release --target aarch64-pc-windows-gnullvm
+```
+
+The Store package currently targets x64; the Arm64 package is not built or
+uploaded yet.
+
 Development helpers:
 
 ```powershell

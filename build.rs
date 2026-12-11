@@ -12,6 +12,13 @@ fn main() {
         return;
     }
 
+    // The host windres emits an x64 object, which cannot be linked into an
+    // Arm64 gnullvm build. The tray icon comes from include_bytes!, and the
+    // Store package carries its own tile assets, so skipping is harmless.
+    if env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("x86_64") {
+        return;
+    }
+
     let out = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let object = out.join("app_icon.o");
     let status = Command::new("windres")
