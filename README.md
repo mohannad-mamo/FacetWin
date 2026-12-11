@@ -172,7 +172,8 @@ FacetWin is distributed as an MSIX package through the Microsoft Store:
 
 The Store re-signs the package after certification, so there is no certificate
 for users to install and no standalone installer. Windows 11 22H2 (build 22621)
-or newer is required; Windows 10 is not supported.
+or newer is required; Windows 10 is not supported. The Store package is built
+for both x64 and native Arm64, so Arm devices install the native build.
 
 For local MSIX testing without the Store, see
 [`packaging/README.md`](packaging/README.md).
@@ -195,8 +196,8 @@ The code also builds natively for Windows on Arm:
 cargo build --release --target aarch64-pc-windows-gnullvm
 ```
 
-The current Store package targets x64. An Arm64 package builds from the same
-source and was validated locally; it is not uploaded yet.
+The Store submission is built for both x64 and native Arm64. The bundle is
+prepared locally; it is not uploaded yet.
 
 Development helpers:
 

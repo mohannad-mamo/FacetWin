@@ -1,5 +1,5 @@
-# Builds the unsigned MSIX that is uploaded to Partner Center.
-# The Store re-signs it after certification, so no local certificate is used.
+# Builds the unsigned x64 and native Arm64 MSIX packages for Partner Center.
+# The Store re-signs them after certification, so no local certificate is used.
 #
 #   pwsh -File packaging\pack-msix.ps1
 #
@@ -14,8 +14,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$stage = Join-Path $root 'target\msix\stage'
-$output = Join-Path $root 'target\msix\FacetWin.msix'
+$output = Join-Path $root 'target\msix'
+$stages = @{
+    x64 = Join-Path $output 'stage-x64'
+    arm64 = Join-Path $output 'stage-arm64'
+}
 
 function Find-MakeAppx {
     $command = Get-Command makeappx.exe -ErrorAction SilentlyContinue
@@ -38,11 +41,14 @@ function Find-MakeAppx {
 }
 
 if (-not $NoBuild) {
-    & (Join-Path $PSScriptRoot 'package.ps1') -NoInstall -NoPack
+    & (Join-Path $PSScriptRoot 'package.ps1') -Architecture x64 -NoInstall -NoPack
+    & (Join-Path $PSScriptRoot 'package.ps1') -Architecture arm64 -NoInstall -NoPack
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $stage 'AppxManifest.xml'))) {
-    throw 'The staged package is missing. Run packaging\package.ps1 first.'
+foreach ($architecture in $stages.Keys) {
+    if (-not (Test-Path -LiteralPath (Join-Path $stages[$architecture] 'AppxManifest.xml'))) {
+        throw "The $architecture staged package is missing. Run packaging\package.ps1 -Architecture $architecture -NoInstall first."
+    }
 }
 
 $makeappx = Find-MakeAppx
@@ -70,7 +76,24 @@ if (-not $makeappx) {
     throw 'makeappx.exe was not found. Install the Windows SDK or rerun without -NoDownload.'
 }
 
-& $makeappx pack /d $stage /p $output /o
-if ($LASTEXITCODE -ne 0) { throw 'makeappx pack failed' }
+$packages = @()
+foreach ($architecture in 'x64', 'arm64') {
+    $package = Join-Path $output "FacetWin-$architecture.msix"
+    & $makeappx pack /d $stages[$architecture] /p $package /o
+    if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed for $architecture" }
+    $packages += $package
+}
 
-Get-Item -LiteralPath $output | Select-Object FullName, Length, LastWriteTime
+$manifest = [xml](Get-Content -LiteralPath (Join-Path $PSScriptRoot 'AppxManifest.xml') -Raw)
+$version = [string]$manifest.Package.Identity.Version
+$bundleInput = Join-Path $output 'bundle-input'
+Remove-Item -Recurse -Force $bundleInput -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path $bundleInput | Out-Null
+Copy-Item -LiteralPath $packages -Destination $bundleInput
+
+$bundle = Join-Path $output 'FacetWin.msixbundle'
+& $makeappx bundle /d $bundleInput /p $bundle /bv $version /o
+if ($LASTEXITCODE -ne 0) { throw 'makeappx bundle failed' }
+
+$packages | ForEach-Object { Get-Item -LiteralPath $_ }
+Get-Item -LiteralPath $bundle
