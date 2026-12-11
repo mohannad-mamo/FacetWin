@@ -176,9 +176,6 @@ for users to install and no standalone installer. Windows 11 22H2 (build 22621)
 or newer is required; Windows 10 is not supported. The Store package is built
 for both x64 and native Arm64, so Arm devices install the native build.
 
-For local MSIX testing without the Store, see
-[`packaging/README.md`](packaging/README.md).
-
 ## Build and run
 
 Requirements: Windows 11 22H2 (build 22621) or newer, and Rust 1.88+ (MSVC or
@@ -562,8 +559,7 @@ The package identity is fixed by Partner Center:
 | Store ID | `9PFXNJF0JPZW` |
 
 Changing any of these after the first Store submission would create a different
-app identity. See [`packaging/README.md`](packaging/README.md) for the local
-package workflow.
+app identity.
 
 ## Support
 
