@@ -538,29 +538,6 @@ Keep the design constraints in mind: native Win32, no webview, no background
 services, and no dependency that does not earn its weight. Windows 11 Acrylic
 uses DWM and DirectComposition; that is the only GPU-backed path in the app.
 
-## Distribution and signing
-
-FacetWin is distributed as an MSIX package through the Microsoft Store:
-[FacetWin](https://apps.microsoft.com/detail/9PFXNJF0JPZW).
-
-Microsoft re-signs the package after Store certification. There is no separate
-code-signing certificate to buy or install, and Store installs do not trigger
-SmartScreen warnings. Source builds are unsigned; this repository does not
-publish signed standalone binaries.
-
-The package identity is fixed by Partner Center:
-
-| Field | Value |
-|---|---|
-| Package/Identity/Name | `MO-Apps.FacetWin` |
-| Package/Identity/Publisher | `CN=8C44CE7B-9280-47BE-84D5-64EA46D7998E` |
-| PublisherDisplayName | `MO-Apps` |
-| Package family name | `MO-Apps.FacetWin_5j5pww6wyqrs6` |
-| Store ID | `9PFXNJF0JPZW` |
-
-Changing any of these after the first Store submission would create a different
-app identity.
-
 ## Support
 
 FacetWin is free and open source, with no accounts, ads or telemetry. If it saves
