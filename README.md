@@ -45,9 +45,6 @@ out of the way.
 | **Theme** | |
 | ![Theme tab](docs/assets/screenshots/theme.png) | |
 
-The Disks tab is not shown publicly because it exposes hardware and free-space
-details of the development machine.
-
 ## Features
 
 **One tray icon, seven tabs**
