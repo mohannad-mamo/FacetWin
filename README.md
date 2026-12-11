@@ -96,23 +96,27 @@ library, any telemetry.
 
 ## Performance
 
-Preliminary numbers from the development machine (release build, Windows 11).
-They are indicative, not a guarantee; a repeatable benchmark script and
-comparisons will be added later.
+Preliminary numbers from the development machine (x64 release, Windows 11
+build 26300, default DPI). They are indicative, not a guarantee; a repeatable
+benchmark script and comparisons will be added later.
 
 | Metric | Value |
 |---|---|
-| Executable | **~671 KB** |
-| Working set, hidden at startup | **~14 MB** |
-| Working set, hidden after the panel is trimmed | **~0.6–1 MB** |
-| Private commit, hidden | **~62–66 MB** (D3D runtime, paged out) |
-| Working set, first open | **~56–60 MB** |
-| Working set, later opens | **~13–15 MB** |
+| Executable | **~675 KB (x64), ~546 KB (Arm64)** |
+| Working set, hidden at startup | **~12-14 MB** |
+| Working set, hidden after the panel is trimmed | **~1-3 MB** |
+| Private commit, hidden | **~57-66 MB** (D3D runtime, paged out) |
+| Working set, first open | **~47-60 MB** |
+| Working set, later opens | **~13-15 MB** |
 | GPU memory while visible | **~15 MB dedicated, ~2.5 MB shared** |
 | CPU while hidden | **~0.1% of one core** (timer wakeups only) |
-| CPU while visible | **Sleep ~0%; Power/System/Network ~0.6–1%; Disks ~1–2%** |
+| CPU while visible | **Sleep ~0%; Power/System/Network ~0.6-1%; Disks ~1-2%** |
 | Sample interval | **1.5 s** (90 s sparkline window) |
-| Threads | **~27–28** while DirectComposition is active |
+| Threads | **~25-28** while DirectComposition is active |
+
+Arm64 uses the same code paths and ships a smaller executable. Working set
+varies with the GPU driver and D3D runtime; the ranges above cover the current
+build.
 
 True Windows 11 Acrylic adds a DirectComposition/D3D presentation path. Most of
 the visible working set is shared D3D, D2D and DWM code; the panel working set is
@@ -127,7 +131,7 @@ commit floor to roughly 60 MB until the process exits, even after the device, th
 composition target and the panel window are gone. Returning that memory requires
 hosting the Acrylic presenter in a separate process, so it is not done yet. The
 committed memory is paged out while hidden, which is why the hidden working set
-stays around 1 MB.
+stays in the low single-digit MB range.
 
 All live sampling runs on a dedicated metrics thread. The UI thread only applies
 finished snapshots and pushes history points, so a slow SMART query, PDH counter
