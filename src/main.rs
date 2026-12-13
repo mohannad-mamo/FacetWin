@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// FacetWin - tiny, native, one tray icon.
+// Panel Seven - tiny, native, one tray icon.
 
 #![windows_subsystem = "windows"]
 
@@ -37,8 +37,8 @@ const WM_SHOW_FROM_OTHER: u32 = WM_APP + 2;
 const TIMER_TICK: usize = 1;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 
-const CLASS_MESSAGE: PCWSTR = w!("FacetWinMessageWindow");
-const CLASS_PANEL: PCWSTR = w!("FacetWinPanelWindow");
+const CLASS_MESSAGE: PCWSTR = w!("PanelSevenMessageWindow");
+const CLASS_PANEL: PCWSTR = w!("PanelSevenPanelWindow");
 
 // ---------------------------------------------------------------------------
 // Single-threaded global state
@@ -114,24 +114,24 @@ fn main() {
         // Crisp text on scaled displays, before any window exists.
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        // Tests run side by side with a normal FacetWin instance, so they can
+        // Tests run side by side with a normal Panel Seven instance, so they can
         // override the mutex and window title through the environment.
-        let test_mode = std::env::var_os("FACETWIN_TEST").is_some();
-        let instance =
-            std::env::var("FACETWIN_INSTANCE").unwrap_or_else(|_| "FacetWin.SingleInstance".into());
+        let test_mode = std::env::var_os("PANELSEVEN_TEST").is_some();
+        let instance = std::env::var("PANELSEVEN_INSTANCE")
+            .unwrap_or_else(|_| "PanelSeven.SingleInstance".into());
         let mutex_name = win32::wide(&format!("Local\\{instance}"));
-        let title = if instance == "FacetWin.SingleInstance" {
-            "FacetWin".to_string()
+        let title = if instance == "PanelSeven.SingleInstance" {
+            "Panel Seven".to_string()
         } else {
-            format!("FacetWin ({instance})")
+            format!("Panel Seven ({instance})")
         };
         let title = win32::wide(&title);
 
         if !test_mode && !win32::supports_desktop_acrylic() {
             let _ = MessageBoxW(
                 None,
-                w!("FacetWin requires Windows 11 22H2 (build 22621) or newer."),
-                w!("FacetWin"),
+                w!("Panel Seven requires Windows 11 22H2 (build 22621) or newer."),
+                w!("Panel Seven"),
                 MB_OK | MB_ICONERROR,
             );
             return;
@@ -207,7 +207,7 @@ fn main() {
         });
 
         if !test_mode {
-            tray::add(message_window, "FacetWin");
+            tray::add(message_window, "Panel Seven");
         }
         let _ = AddClipboardFormatListener(message_window);
         let _ = SetTimer(Some(message_window), TIMER_TICK, 500, None);
@@ -265,7 +265,7 @@ pub fn create_panel_window() -> Option<HWND> {
         CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP,
             CLASS_PANEL,
-            w!("FacetWin"),
+            w!("Panel Seven"),
             WS_POPUP,
             0,
             0,
@@ -488,30 +488,30 @@ mod tests {
             ("tools", Tab::Tools),
             ("sleep", Tab::Sleep),
         ] {
-            let parsed = parse_tab(&args(&["facetwin.exe", &format!("--tab={name}")]));
+            let parsed = parse_tab(&args(&["panelseven.exe", &format!("--tab={name}")]));
             assert_eq!(parsed, Some(expected), "--tab={name}");
         }
     }
 
     #[test]
     fn unknown_or_absent_tab_argument() {
-        assert_eq!(parse_tab(&args(&["facetwin.exe"])), None);
-        assert_eq!(parse_tab(&args(&["facetwin.exe", "--panel"])), None);
+        assert_eq!(parse_tab(&args(&["panelseven.exe"])), None);
+        assert_eq!(parse_tab(&args(&["panelseven.exe", "--panel"])), None);
         assert_eq!(
-            parse_tab(&args(&["facetwin.exe", "--tab=unknown"])),
+            parse_tab(&args(&["panelseven.exe", "--tab=unknown"])),
             Some(Tab::Sleep)
         );
         assert_eq!(
-            parse_tab(&args(&["facetwin.exe", "before", "--tab=disks"])),
+            parse_tab(&args(&["panelseven.exe", "before", "--tab=disks"])),
             Some(Tab::Disks)
         );
     }
 
     #[test]
     fn panel_argument_is_recognised() {
-        assert!(!wants_panel(&args(&["facetwin.exe"])));
-        assert!(!wants_panel(&args(&["facetwin.exe", "--tab=disks"])));
-        assert!(wants_panel(&args(&["facetwin.exe", "--panel"])));
+        assert!(!wants_panel(&args(&["panelseven.exe"])));
+        assert!(!wants_panel(&args(&["panelseven.exe", "--tab=disks"])));
+        assert!(wants_panel(&args(&["panelseven.exe", "--panel"])));
     }
 
     #[test]

@@ -52,35 +52,46 @@ pub fn app_data_dir() -> PathBuf {
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("FacetWin")
+    base.join("PanelSeven")
 }
 
-/// Copies settings and clipboard history from the old working-title folder on
+/// Folder names used by earlier working titles, newest first.
+const LEGACY_DATA_DIRS: [&str; 2] = ["FacetWin", "VorssaintWin"];
+/// Run-key values used by earlier working titles, newest first.
+const LEGACY_RUN_VALUES: [&str; 2] = ["FacetWin", "Vorssaint"];
+
+/// Copies settings and clipboard history from an old working-title folder on
 /// first launch. The original files are left in place as a backup.
 pub fn migrate_legacy_data() {
     let new_dir = app_data_dir();
     let Some(base) = new_dir.parent() else {
         return;
     };
-    let old_dir = base.join("VorssaintWin");
-    if !old_dir.is_dir() {
-        return;
-    }
-    if std::fs::create_dir_all(&new_dir).is_err() {
-        return;
-    }
-    for name in ["settings.json", "clipboard.json"] {
-        let source = old_dir.join(name);
-        let target = new_dir.join(name);
-        if source.is_file() && !target.exists() {
-            let _ = std::fs::copy(source, target);
+    let mut target_dir_ready = false;
+    for old_name in LEGACY_DATA_DIRS {
+        let old_dir = base.join(old_name);
+        if !old_dir.is_dir() {
+            continue;
+        }
+        if !target_dir_ready {
+            if std::fs::create_dir_all(&new_dir).is_err() {
+                return;
+            }
+            target_dir_ready = true;
+        }
+        for name in ["settings.json", "clipboard.json"] {
+            let source = old_dir.join(name);
+            let target = new_dir.join(name);
+            if source.is_file() && !target.exists() {
+                let _ = std::fs::copy(source, target);
+            }
         }
     }
 }
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const RUN_VALUE: &str = "FacetWin";
-const STARTUP_TASK_ID: &str = "FacetWin";
+const RUN_VALUE: &str = "PanelSeven";
+const STARTUP_TASK_ID: &str = "PanelSeven";
 
 /// True when this process has package identity. A packaged app must use the
 /// manifest startup task instead of the Run key: MSIX redirects the Run key
@@ -97,13 +108,15 @@ pub fn migrate_legacy_autostart() {
     if is_packaged() {
         return;
     }
-    if !run_value_exists("Vorssaint") || run_value_exists("FacetWin") {
+    if run_value_exists(RUN_VALUE) || !LEGACY_RUN_VALUES.iter().any(|name| run_value_exists(name)) {
         return;
     }
     if set_autostart(true)
         && let Ok(key) = CURRENT_USER.open(RUN_KEY)
     {
-        let _ = key.remove_value("Vorssaint");
+        for name in LEGACY_RUN_VALUES {
+            let _ = key.remove_value(name);
+        }
     }
 }
 
@@ -282,7 +295,7 @@ pub enum TaskbarEdge {
 pub fn taskbar_edge() -> TaskbarEdge {
     // Screenshot aid: pretend the taskbar is at the top so the mirrored layout
     // can be captured without moving the real one.
-    if std::env::var_os("FACETWIN_TABS_TOP").is_some() {
+    if std::env::var_os("PANELSEVEN_TABS_TOP").is_some() {
         return TaskbarEdge::Top;
     }
     // SAFETY: Win32 call in a wrapper; the handle, buffers and sizes are validated above.

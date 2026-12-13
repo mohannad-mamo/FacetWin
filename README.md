@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/logo.png" width="128" alt="FacetWin logo">
+  <img src="docs/assets/logo.png" width="128" alt="Panel Seven logo">
 </p>
 
-<h1 align="center">FacetWin</h1>
+<h1 align="center">Panel Seven</h1>
 
 <p align="center">
   A tiny, native Windows utility suite behind one tray icon.<br>
@@ -13,8 +13,7 @@
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
   <img alt="Platform: Windows 11 22H2+" src="https://img.shields.io/badge/platform-Windows%2011-0078D6">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.88%2B-orange">
-  <a href="https://github.com/mohannad-mamo/FacetWin"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-mohannad--mamo%2FFacetWin-181717?logo=github"></a>
-  <a href="https://buymeacoffee.com/FacetWin"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black"></a>
+  <a href="https://github.com/mohannad-mamo/panel-seven"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-mohannad--mamo%2Fpanel--seven-181717?logo=github"></a>
 </p>
 
 > **Status:** early development. The tray shell and all seven tabs work, and the
@@ -22,12 +21,12 @@
 > milestone. Detailed feature docs and repeatable benchmarks are being added
 > next.
 
-> **Microsoft Store:** [FacetWin](https://apps.microsoft.com/detail/9PFXNJF0JPZW)
+> **Microsoft Store:** [Panel Seven](https://apps.microsoft.com/detail/9NXMH80J822B)
 > (MSIX; not yet submitted). The Store signs the package after review, so
 > there is no separate certificate to install and no standalone installer to
 > download.
 
-FacetWin is an independent, native Windows app and part of the
+Panel Seven is an independent, native Windows app and part of the
 [MO Apps](https://mo-apps.net) family. It is inspired by
 [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for macOS. It is not a
 port: no upstream code is used, and it is not affiliated with or endorsed by the
@@ -68,8 +67,8 @@ out of the way.
 - Single instance; settings persist across restarts.
 - Per-monitor v2 DPI aware, with a tab rail that sits on the taskbar side
   (bottom taskbar → bottom rail, top taskbar → top rail).
-- Existing settings are migrated automatically from the old `VorssaintWin`
-  folder.
+- Existing settings are migrated automatically from the old `FacetWin` and
+  `VorssaintWin` folders.
 
 See the [roadmap](#roadmap) for feature parity with Vorssaint and the platform
 limits. Detailed feature documentation is on the way.
@@ -151,25 +150,25 @@ repaints the full panel because it can appear anywhere near the cursor.
 
 ## Inspired by
 
-FacetWin exists because of [Vorssaint](https://github.com/vorssaint/vorssaint-utils),
+Panel Seven exists because of [Vorssaint](https://github.com/vorssaint/vorssaint-utils),
 a macOS menu-bar utility that showed how much can fit behind one carefully
 designed panel. That project is the inspiration for the product idea and the
 general shape of the feature set.
 
-FacetWin is an independent implementation for Windows. It shares no source code
+Panel Seven is an independent implementation for Windows. It shares no source code
 with Vorssaint and is not affiliated with or endorsed by its authors. Vorssaint
-is a trademark of its author; the FacetWin name, logo and visual identity belong
-to this project. The upstream project is GPL-3.0-or-later, and FacetWin is
+is a trademark of its author; the Panel Seven name, logo and visual identity belong
+to this project. The upstream project is GPL-3.0-or-later, and Panel Seven is
 released under the same license.
 
 ## Install
 
-FacetWin is distributed as an MSIX package through the Microsoft Store:
+Panel Seven is distributed as an MSIX package through the Microsoft Store:
 
-- **Store listing:** [apps.microsoft.com/detail/9PFXNJF0JPZW](https://apps.microsoft.com/detail/9PFXNJF0JPZW)
-- **Store ID:** `9PFXNJF0JPZW`
-- **Package identity:** `MO-Apps.FacetWin`
-- **Package family name:** `MO-Apps.FacetWin_5j5pww6wyqrs6`
+- **Store listing:** [apps.microsoft.com/detail/9NXMH80J822B](https://apps.microsoft.com/detail/9NXMH80J822B)
+- **Store ID:** `9NXMH80J822B`
+- **Package identity:** `MO-Apps.PanelSeven`
+- **Package family name:** `MO-Apps.PanelSeven_5j5pww6wyqrs6`
 
 The Store re-signs the package after certification, so there is no certificate
 for users to install and no standalone installer. Windows 11 22H2 (build 22621)
@@ -185,7 +184,7 @@ supported.
 
 ```powershell
 cargo build --release
-.\target\release\facetwin.exe
+.\target\release\panelseven.exe
 ```
 
 The code also builds natively for Windows on Arm:
@@ -201,28 +200,28 @@ Development helpers:
 
 ```powershell
 # open the panel immediately
-.\target\release\facetwin.exe --panel
+.\target\release\panelseven.exe --panel
 
 # open a specific tab: sleep, system, network, disks, power, theme, tools
-.\target\release\facetwin.exe --tab=system
+.\target\release\panelseven.exe --tab=system
 ```
 
-Set `FACETWIN_TABS_TOP=1` to preview the top-taskbar layout without moving the
-real taskbar. Set `FACETWIN_FAKE_LID=1` to show the lid option on a desktop for
+Set `PANELSEVEN_TABS_TOP=1` to preview the top-taskbar layout without moving the
+real taskbar. Set `PANELSEVEN_FAKE_LID=1` to show the lid option on a desktop for
 UI work.
 
 Tests and lints:
 
 ```powershell
 cargo test
-cargo clippy --bin facetwin --all-targets -- -D warnings
+cargo clippy --bin panelseven --all-targets -- -D warnings
 ```
 
 `cargo test` runs the 61 unit tests plus the two executable-level UI tests. The
 UI tests open the real panel for a few seconds, click every tab, verify the
 window sizes, exercise hover repainting and quit cleanly. They use an isolated
 temporary `APPDATA` and a unique instance name, so they do not touch an
-installed copy or its settings. Set `FACETWIN_SKIP_E2E=1` on a machine without
+installed copy or its settings. Set `PANELSEVEN_SKIP_E2E=1` on a machine without
 an interactive desktop to skip them.
 
 The unit suite covers settings compatibility, theme scheduling, clipboard rules,
@@ -233,7 +232,7 @@ height by disk count, tab-rail placement and snapshot/history handling.
 ## Sensors
 
 Windows does not expose CPU or RAM temperatures to a normal user-mode process
-without a kernel driver or a vendor SDK, so FacetWin does not invent them.
+without a kernel driver or a vendor SDK, so Panel Seven does not invent them.
 GPU temperature is only available through vendor interfaces (NVAPI for NVIDIA,
 ADL for AMD), which are not part of this build.
 
@@ -275,9 +274,9 @@ Disk sensors are a different story, and are implemented:
 
 ## Privacy
 
-FacetWin has no accounts, no telemetry and no analytics, and it makes no network
+Panel Seven has no accounts, no telemetry and no analytics, and it makes no network
 requests. The public MO Apps policy is
-<https://mo-apps.net/privacy/#facetwin>; the detailed app policy is
+<https://mo-apps.net/privacy/#panel-seven>; the detailed app policy is
 [PRIVACY.md](PRIVACY.md).
 
 - Clipboard history is enabled by default and can be turned off in **Tools**.
@@ -289,23 +288,24 @@ requests. The public MO Apps policy is
 - Changing the Windows theme uses the shell's own `.theme` handler; nothing is
   uploaded.
 
-FacetWin does not transfer any information to other networked systems unless
+Panel Seven does not transfer any information to other networked systems unless
 specifically requested by the user.
 
 ## Data
 
 ```
-%APPDATA%\FacetWin\settings.json
-%APPDATA%\FacetWin\clipboard.json
+%APPDATA%\PanelSeven\settings.json
+%APPDATA%\PanelSeven\clipboard.json
 ```
 
 Plain JSON, safe to back up, inspect or delete. On first launch after the rename,
-settings and history are copied from `%APPDATA%\VorssaintWin` (left in place as
-a backup), and an existing start-with-Windows entry is moved to the new name.
+existing settings and history are copied from `%APPDATA%\FacetWin` and from
+`%APPDATA%\VorssaintWin` (both left in place as a backup), and an existing
+start-with-Windows entry is moved to the new name.
 
 The Store package is a full-trust MSIX app and uses the same
-`%APPDATA%\FacetWin` path. Uninstalling the package removes the app but does not
-delete these files; delete the folder to reset FacetWin completely. The
+`%APPDATA%\PanelSeven` path. Uninstalling the package removes the app but does not
+delete these files; delete the folder to reset Panel Seven completely. The
 start-with-Windows setting is a package startup task, so it is removed with the
 package. If you previously used the portable build, turn off its start-with-
 Windows option before installing the Store package; both builds use the same
@@ -530,7 +530,7 @@ Before sending a change:
 
 ```powershell
 cargo fmt
-cargo clippy --bin facetwin --all-targets
+cargo clippy --bin panelseven --all-targets
 cargo test
 ```
 
@@ -540,19 +540,18 @@ uses DWM and DirectComposition; that is the only GPU-backed path in the app.
 
 ## Support
 
-FacetWin is free and open source, with no accounts, ads or telemetry. If it saves
-you some time, you can buy me a coffee at
-[buymeacoffee.com/FacetWin](https://buymeacoffee.com/FacetWin).
+Panel Seven is free and open source, with no accounts, ads or telemetry.
+Support and contact: <https://mo-apps.net/support/>.
 
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
 
-Forks are welcome. Please use a different name and icon: the FacetWin identity
+Forks are welcome. Please use a different name and icon: the Panel Seven identity
 is not part of the source license.
 
 ## Acknowledgements
 
 - [Vorssaint](https://github.com/vorssaint/vorssaint-utils) for the original
   idea and for showing what a focused utility panel can feel like.
-- The FacetWin logo is part of this project (`design/logo.svg`).
+- The Panel Seven logo is part of this project (`design/logo.svg`).

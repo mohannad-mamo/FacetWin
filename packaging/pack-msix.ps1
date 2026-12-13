@@ -78,7 +78,7 @@ if (-not $makeappx) {
 
 $packages = @()
 foreach ($architecture in 'x64', 'arm64') {
-    $package = Join-Path $output "FacetWin-$architecture.msix"
+    $package = Join-Path $output "PanelSeven-$architecture.msix"
     & $makeappx pack /d $stages[$architecture] /p $package /o
     if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed for $architecture" }
     $packages += $package
@@ -91,7 +91,7 @@ Remove-Item -Recurse -Force $bundleInput -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $bundleInput | Out-Null
 Copy-Item -LiteralPath $packages -Destination $bundleInput
 
-$bundle = Join-Path $output 'FacetWin.msixbundle'
+$bundle = Join-Path $output 'PanelSeven.msixbundle'
 & $makeappx bundle /d $bundleInput /p $bundle /bv $version /o
 if ($LASTEXITCODE -ne 0) { throw 'makeappx bundle failed' }
 

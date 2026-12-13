@@ -84,7 +84,7 @@ pub fn show_menu(app: &App) -> Option<Action> {
     // SAFETY: Shell_NotifyIcon/menu call with the live message window.
     unsafe {
         let menu = CreatePopupMenu().ok()?;
-        let _ = AppendMenuW(menu, MF_STRING, MENU_OPEN, w!("Open FacetWin"));
+        let _ = AppendMenuW(menu, MF_STRING, MENU_OPEN, w!("Open Panel Seven"));
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, w!("Keep awake"));
 

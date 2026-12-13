@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::BOOL;
 
-const CLASS_PANEL: &str = "FacetWinPanelWindow";
+const CLASS_PANEL: &str = "PanelSevenPanelWindow";
 const TABS_TOP: i32 = 64 + 27; // header height + half a tab row
 const TABBAR_HALF: i32 = 27;
 
@@ -116,7 +116,7 @@ impl Panel {
                 return height;
             }
             if !self.alive() {
-                panic!("facetwin exited while waiting for height {expected:?}");
+                panic!("panelseven exited while waiting for height {expected:?}");
             }
             assert!(
                 Instant::now() < deadline,
@@ -211,7 +211,7 @@ fn monitor_work(hwnd: HWND) -> RECT {
 }
 
 fn launch(tabs_top: bool) -> Panel {
-    let exe = env!("CARGO_BIN_EXE_facetwin");
+    let exe = env!("CARGO_BIN_EXE_panelseven");
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -222,12 +222,12 @@ fn launch(tabs_top: bool) -> Panel {
     command
         .arg("--tab=sleep")
         .env("APPDATA", &data_dir)
-        .env("FACETWIN_TEST", "1")
-        .env("FACETWIN_INSTANCE", &id);
+        .env("PANELSEVEN_TEST", "1")
+        .env("PANELSEVEN_INSTANCE", &id);
     if tabs_top {
-        command.env("FACETWIN_TABS_TOP", "1");
+        command.env("PANELSEVEN_TABS_TOP", "1");
     }
-    let mut child = command.spawn().expect("spawn facetwin");
+    let mut child = command.spawn().expect("spawn panelseven");
     let pid = child.id();
 
     let deadline = Instant::now() + Duration::from_secs(10);
@@ -241,7 +241,7 @@ fn launch(tabs_top: bool) -> Panel {
             break;
         }
         if let Ok(Some(status)) = child.try_wait() {
-            panic!("facetwin exited before showing the panel: {status:?}");
+            panic!("panelseven exited before showing the panel: {status:?}");
         }
         std::thread::sleep(Duration::from_millis(50));
     }
@@ -275,7 +275,7 @@ fn launch(tabs_top: bool) -> Panel {
     panel.lid = (initial - sleep_476).abs() < (initial - sleep_424).abs();
     assert!((initial - panel.expected(if panel.lid { 476 } else { 424 })).abs() <= 2);
 
-    let settings = panel.data_dir.join("FacetWin").join("settings.json");
+    let settings = panel.data_dir.join("PanelSeven").join("settings.json");
     assert!(
         settings.is_file(),
         "the panel did not create isolated settings at {}",
@@ -399,8 +399,8 @@ fn check_hover(panel: &Panel) {
 
 #[test]
 fn panel_works_end_to_end() {
-    if std::env::var_os("FACETWIN_SKIP_E2E").is_some() {
-        eprintln!("skipping UI E2E (FACETWIN_SKIP_E2E is set)");
+    if std::env::var_os("PANELSEVEN_SKIP_E2E").is_some() {
+        eprintln!("skipping UI E2E (PANELSEVEN_SKIP_E2E is set)");
         return;
     }
     let _guard = E2E_LOCK
@@ -445,13 +445,13 @@ fn panel_works_end_to_end() {
     loop {
         match panel.child.try_wait() {
             Ok(Some(status)) => {
-                assert!(status.success(), "facetwin exited with {status:?}");
+                assert!(status.success(), "panelseven exited with {status:?}");
                 break;
             }
             Ok(None) if Instant::now() < deadline => {
                 std::thread::sleep(Duration::from_millis(50));
             }
-            Ok(None) => panic!("facetwin did not exit after clicking Quit"),
+            Ok(None) => panic!("panelseven did not exit after clicking Quit"),
             Err(error) => panic!("wait failed: {error}"),
         }
     }
@@ -461,8 +461,8 @@ fn panel_works_end_to_end() {
 
 #[test]
 fn panel_supports_a_top_tab_rail() {
-    if std::env::var_os("FACETWIN_SKIP_E2E").is_some() {
-        eprintln!("skipping UI E2E (FACETWIN_SKIP_E2E is set)");
+    if std::env::var_os("PANELSEVEN_SKIP_E2E").is_some() {
+        eprintln!("skipping UI E2E (PANELSEVEN_SKIP_E2E is set)");
         return;
     }
     let _guard = E2E_LOCK
@@ -486,5 +486,5 @@ fn panel_supports_a_top_tab_rail() {
         }
         std::thread::sleep(Duration::from_millis(50));
     }
-    panic!("facetwin did not exit in the top-tab layout");
+    panic!("panelseven did not exit in the top-tab layout");
 }

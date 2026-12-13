@@ -301,7 +301,7 @@ impl StorageWorker {
         let (request, requests) = mpsc::channel::<()>();
         let (results, result) = mpsc::channel::<StorageSnapshot>();
         thread::Builder::new()
-            .name("facetwin-storage".into())
+            .name("panelseven-storage".into())
             .spawn(move || {
                 let snapshot = || {
                     let physical = storage::query_all();
@@ -483,7 +483,7 @@ impl Metrics {
         let (commands, command_rx) = mpsc::channel();
         let (snapshot_tx, snapshots) = mpsc::channel();
         let spawned = thread::Builder::new()
-            .name("facetwin-metrics".into())
+            .name("panelseven-metrics".into())
             .spawn(move || worker_loop(command_rx, snapshot_tx))
             .is_ok();
         if spawned {

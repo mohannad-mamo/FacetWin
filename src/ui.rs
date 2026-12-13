@@ -854,7 +854,7 @@ fn draw_header(c: &mut Canvas, app: &App, p: &Palette, area: RECT, s: impl Fn(i3
     let text_w = (gear.left - s(8) - x).max(0);
     c.text(
         rect(x, title_top, text_w, s(20)),
-        "FacetWin",
+        "Panel Seven",
         app.fonts.title,
         p.text,
         DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,

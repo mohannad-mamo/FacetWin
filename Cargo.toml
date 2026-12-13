@@ -1,12 +1,12 @@
 [package]
-name = "facetwin"
+name = "panelseven"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "A tiny, native Windows utility suite behind one tray icon."
 license = "GPL-3.0-or-later"
 readme = "README.md"
-repository = "https://github.com/mohannad-mamo/FacetWin"
+repository = "https://github.com/mohannad-mamo/panel-seven"
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }

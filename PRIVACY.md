@@ -1,16 +1,16 @@
-# FacetWin privacy policy
+# Panel Seven privacy policy
 
-Last updated: 11 December 2026
+Last updated: 13 December 2026
 
-This is the detailed FacetWin policy. The public MO Apps policy is
-<https://mo-apps.net/privacy/#facetwin>.
+This is the detailed Panel Seven policy. The public MO Apps policy is
+<https://mo-apps.net/privacy/#panel-seven>.
 
-FacetWin is a local Windows utility. It has no accounts, no telemetry, no
+Panel Seven is a local Windows utility. It has no accounts, no telemetry, no
 analytics, no advertising, and it does not make network requests.
 
-## What FacetWin accesses
+## What Panel Seven accesses
 
-FacetWin reads the following information from the local PC to draw its tabs and
+Panel Seven reads the following information from the local PC to draw its tabs and
 carry out the actions you request:
 
 - **System:** CPU, GPU and memory usage, uptime, process count and the names of
@@ -18,7 +18,7 @@ carry out the actions you request:
 - **Disks:** volume letters, disk model and bus type, free space, read/write
   throughput, and SMART/NVMe health, temperature and lifetime counters.
 - **Network:** adapter names, link speed, and local download/upload byte
-  counters. FacetWin does not capture packet contents.
+  counters. Panel Seven does not capture packet contents.
 - **Power:** battery/AC state, charge level, time remaining and the active power
   plan.
 - **Appearance:** the Windows accent colour, the current app theme, and the
@@ -27,7 +27,7 @@ carry out the actions you request:
   entries, when clipboard history is enabled. Clipboard history is enabled by
   default and can be turned off in the **Tools** tab.
 - **Location:** the city you choose from the built-in list. Its latitude and
-  longitude are stored locally to calculate sunrise and sunset. FacetWin does
+  longitude are stored locally to calculate sunrise and sunset. Panel Seven does
   not use the Windows location service and does not contact a weather or time
   service.
 
@@ -39,36 +39,36 @@ not sold, shared, transmitted or used for advertising or profiling.
 
 ## Where data is stored
 
-FacetWin stores its settings and clipboard history in plain JSON files:
+Panel Seven stores its settings and clipboard history in plain JSON files:
 
 ```text
-%APPDATA%\FacetWin\settings.json
-%APPDATA%\FacetWin\clipboard.json
+%APPDATA%\PanelSeven\settings.json
+%APPDATA%\PanelSeven\clipboard.json
 ```
 
 The Microsoft Store MSIX package is a full-trust desktop app and uses the same
 folder. Uninstalling the package removes the app but does not delete these
 files. You can clear clipboard history from **Tools**, and you can delete the
-folder at any time to remove all FacetWin data.
+folder at any time to remove all Panel Seven data.
 
 ## Clipboard warning
 
 Clipboard history can contain passwords, tokens, personal messages and other
 sensitive text. It is stored locally in plain text. Turn it off in **Tools** if
-you do not want FacetWin to keep it, and clear the history after copying
+you do not want Panel Seven to keep it, and clear the history after copying
 sensitive material.
 
 ## Microsoft Store
 
-If you install FacetWin from the Microsoft Store, Microsoft may collect
+If you install Panel Seven from the Microsoft Store, Microsoft may collect
 installation, update and Store usage information under the
 [Microsoft Privacy Statement](https://privacy.microsoft.com/). That data is
-handled by Microsoft, not by FacetWin. FacetWin itself does not send telemetry
+handled by Microsoft, not by Panel Seven. Panel Seven itself does not send telemetry
 to Microsoft or anyone else.
 
 ## Children
 
-FacetWin is a general-purpose system utility and is not directed at children. It
+Panel Seven is a general-purpose system utility and is not directed at children. It
 does not knowingly collect information from anyone.
 
 ## Changes
@@ -80,4 +80,4 @@ current policy applies to the version distributed with it.
 ## Contact
 
 Questions or privacy reports can be opened at
-[github.com/mohannad-mamo/FacetWin/issues](https://github.com/mohannad-mamo/FacetWin/issues).
+[github.com/mohannad-mamo/panel-seven/issues](https://github.com/mohannad-mamo/panel-seven/issues).

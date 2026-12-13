@@ -8,13 +8,13 @@
   IgnorableNamespaces="uap uap10 desktop rescap">
 
   <Identity
-    Name="MO-Apps.FacetWin"
+    Name="MO-Apps.PanelSeven"
     Publisher="CN=8C44CE7B-9280-47BE-84D5-64EA46D7998E"
     Version="0.1.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>FacetWin</DisplayName>
+    <DisplayName>Panel Seven</DisplayName>
     <PublisherDisplayName>MO-Apps</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -33,12 +33,12 @@
   <Applications>
     <Application
       Id="App"
-      Executable="FacetWin.exe"
+      Executable="PanelSeven.exe"
       uap10:RuntimeBehavior="packagedClassicApp"
       uap10:TrustLevel="mediumIL">
       <uap:VisualElements
-        DisplayName="FacetWin"
-        Description="Native Windows utility suite"
+        DisplayName="Panel Seven"
+        Description="Native PC utility suite"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -48,12 +48,12 @@
       <Extensions>
         <desktop:Extension
           Category="windows.startupTask"
-          Executable="FacetWin.exe"
+          Executable="PanelSeven.exe"
           EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask
-            TaskId="FacetWin"
+            TaskId="PanelSeven"
             Enabled="false"
-            DisplayName="FacetWin" />
+            DisplayName="Panel Seven" />
         </desktop:Extension>
       </Extensions>
     </Application>

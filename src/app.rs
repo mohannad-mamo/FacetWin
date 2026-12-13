@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 
 use crate::{metrics, presenter, solar, tray, ui, win32};
 
-pub const APP_NAME: &str = "FacetWin";
+pub const APP_NAME: &str = "Panel Seven";
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -470,7 +470,7 @@ pub struct App {
 impl App {
     pub fn new(msg_hwnd: HWND, panel_hwnd: HWND) -> Self {
         let first_run = !Settings::path().exists();
-        if std::env::var_os("FACETWIN_TEST").is_none() {
+        if std::env::var_os("PANELSEVEN_TEST").is_none() {
             win32::migrate_legacy_data();
             win32::migrate_legacy_autostart();
         }
@@ -508,7 +508,7 @@ impl App {
             },
             // The Store package cannot elevate, so the lid override is portable-only.
             lid_present: (!win32::is_packaged() && win32::lid_present())
-                || std::env::var_os("FACETWIN_FAKE_LID").is_some(),
+                || std::env::var_os("PANELSEVEN_FAKE_LID").is_some(),
             theme_view: ThemeView::Main,
             location_scroll: 0,
             system_apps_expanded: false,
