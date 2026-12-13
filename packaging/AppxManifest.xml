@@ -34,6 +34,7 @@
     <Application
       Id="App"
       Executable="PanelSeven.exe"
+      EntryPoint="Windows.FullTrustApplication"
       uap10:RuntimeBehavior="packagedClassicApp"
       uap10:TrustLevel="mediumIL">
       <uap:VisualElements
