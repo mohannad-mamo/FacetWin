@@ -67,8 +67,8 @@ out of the way.
 - Single instance; settings persist across restarts.
 - Per-monitor v2 DPI aware, with a tab rail that sits on the taskbar side
   (bottom taskbar → bottom rail, top taskbar → top rail).
-- Existing settings are migrated automatically from the old `FacetWin` and
-  `VorssaintWin` folders.
+- Existing settings and clipboard history are migrated automatically from the
+  earlier working-title data folders.
 
 See the [roadmap](#roadmap) for feature parity with Vorssaint and the platform
 limits. Detailed feature documentation is on the way.
@@ -299,9 +299,9 @@ specifically requested by the user.
 ```
 
 Plain JSON, safe to back up, inspect or delete. On first launch after the rename,
-existing settings and history are copied from `%APPDATA%\FacetWin` and from
-`%APPDATA%\VorssaintWin` (both left in place as a backup), and an existing
-start-with-Windows entry is moved to the new name.
+existing settings and history are copied from the earlier working-title folders
+(left in place as a backup), and an existing start-with-Windows entry is moved to
+the new name.
 
 The Store package is a full-trust MSIX app and uses the same
 `%APPDATA%\PanelSeven` path. Uninstalling the package removes the app but does not
