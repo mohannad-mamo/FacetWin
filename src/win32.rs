@@ -48,11 +48,37 @@ pub fn rgb(r: u8, g: u8, b: u8) -> COLORREF {
     COLORREF((r as u32) | ((g as u32) << 8) | ((b as u32) << 16))
 }
 
+/// The package's real roaming folder. A packaged app redirects `%APPDATA%`
+/// into the package store, so ask Windows for the path instead of trusting the
+/// environment variable.
+fn packaged_roaming_dir() -> Option<PathBuf> {
+    // SAFETY: CoInitializeEx is idempotent per thread; an existing apartment
+    // returns an error that is safe to ignore for WinRT activation.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+    }
+    let roaming = windows::Storage::ApplicationData::Current()
+        .ok()?
+        .RoamingFolder()
+        .ok()?;
+    let path = roaming.Path().ok()?;
+    Some(PathBuf::from(path.to_string_lossy()))
+}
+
+fn data_dir(roaming: Option<PathBuf>, appdata: Option<PathBuf>) -> PathBuf {
+    if let Some(roaming) = roaming {
+        return roaming.join("PanelSeven");
+    }
+    appdata
+        .unwrap_or_else(std::env::temp_dir)
+        .join("PanelSeven")
+}
+
 pub fn app_data_dir() -> PathBuf {
-    let base = std::env::var_os("APPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir);
-    base.join("PanelSeven")
+    data_dir(
+        packaged_roaming_dir(),
+        std::env::var_os("APPDATA").map(PathBuf::from),
+    )
 }
 
 /// Folder names used by earlier working titles, newest first.
@@ -64,12 +90,18 @@ const LEGACY_RUN_VALUES: [&str; 2] = ["FacetWin", "Vorssaint"];
 /// first launch. The original files are left in place as a backup.
 pub fn migrate_legacy_data() {
     let new_dir = app_data_dir();
-    let Some(base) = new_dir.parent() else {
-        return;
-    };
+    let mut sources = Vec::new();
+    if let Some(base) = new_dir.parent() {
+        sources.extend(LEGACY_DATA_DIRS.iter().map(|name| base.join(name)));
+    }
+    // A packaged app writes to its package store, but an older unpackaged
+    // build kept its data in the real %APPDATA% folder. Check both.
+    if let Some(real) = std::env::var_os("APPDATA").map(PathBuf::from) {
+        sources.extend(LEGACY_DATA_DIRS.iter().map(|name| real.join(name)));
+    }
+
     let mut target_dir_ready = false;
-    for old_name in LEGACY_DATA_DIRS {
-        let old_dir = base.join(old_name);
+    for old_dir in sources {
         if !old_dir.is_dir() {
             continue;
         }
@@ -901,6 +933,26 @@ mod tests {
             Some("https://youtu.be/abc?t=30")
         );
         assert_eq!(clean_url("just some text"), None);
+    }
+
+    #[test]
+    fn data_dir_prefers_the_package_roaming_folder() {
+        let appdata = PathBuf::from(r"C:\Users\someone\AppData\Roaming");
+        let roaming = PathBuf::from(
+            r"C:\Users\someone\AppData\Local\Packages\MO-Apps.PanelSeven_x\LocalCache\Roaming",
+        );
+        assert_eq!(
+            data_dir(Some(roaming.clone()), Some(appdata.clone())),
+            roaming.join("PanelSeven")
+        );
+        assert_eq!(
+            data_dir(None, Some(appdata.clone())),
+            appdata.join("PanelSeven")
+        );
+        assert_eq!(
+            data_dir(None, None),
+            std::env::temp_dir().join("PanelSeven")
+        );
     }
 
     #[test]

@@ -42,14 +42,19 @@ not sold, shared, transmitted or used for advertising or profiling.
 Panel Seven stores its settings and clipboard history in plain JSON files:
 
 ```text
+Portable build:
 %APPDATA%\PanelSeven\settings.json
 %APPDATA%\PanelSeven\clipboard.json
+
+Store package (Windows redirects the folder into the package store):
+%LOCALAPPDATA%\Packages\MO-Apps.PanelSeven_5j5pww6wyqrs6\LocalCache\Roaming\PanelSeven\settings.json
+%LOCALAPPDATA%\Packages\MO-Apps.PanelSeven_5j5pww6wyqrs6\LocalCache\Roaming\PanelSeven\clipboard.json
 ```
 
-The Microsoft Store MSIX package is a full-trust desktop app and uses the same
-folder. Uninstalling the package removes the app but does not delete these
-files. You can clear clipboard history from **Tools**, and you can delete the
-folder at any time to remove all Panel Seven data.
+The gear button opens whichever folder applies. Uninstalling the package removes
+the app but does not delete these files. You can clear clipboard history from
+**Tools**, and you can delete the folder at any time to remove all Panel Seven
+data.
 
 ## Clipboard warning
 

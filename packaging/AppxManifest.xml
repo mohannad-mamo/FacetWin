@@ -10,7 +10,7 @@
   <Identity
     Name="MO-Apps.PanelSeven"
     Publisher="CN=8C44CE7B-9280-47BE-84D5-64EA46D7998E"
-    Version="0.1.0.0"
+    Version="0.1.1.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

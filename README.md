@@ -217,7 +217,7 @@ cargo test
 cargo clippy --bin panelseven --all-targets -- -D warnings
 ```
 
-`cargo test` runs the 61 unit tests plus the two executable-level UI tests. The
+`cargo test` runs the 62 unit tests plus the two executable-level UI tests. The
 UI tests open the real panel for a few seconds, click every tab, verify the
 window sizes, exercise hover repainting and quit cleanly. They use an isolated
 temporary `APPDATA` and a unique instance name, so they do not touch an
@@ -293,23 +293,32 @@ specifically requested by the user.
 
 ## Data
 
+Portable build:
+
 ```
 %APPDATA%\PanelSeven\settings.json
 %APPDATA%\PanelSeven\clipboard.json
 ```
 
-Plain JSON, safe to back up, inspect or delete. On first launch after the rename,
-existing settings and history are copied from the earlier working-title folders
-(left in place as a backup), and an existing start-with-Windows entry is moved to
-the new name.
+The Store package is a full-trust MSIX app, so Windows redirects that same
+logical folder into the package store:
 
-The Store package is a full-trust MSIX app and uses the same
-`%APPDATA%\PanelSeven` path. Uninstalling the package removes the app but does not
-delete these files; delete the folder to reset Panel Seven completely. The
-start-with-Windows setting is a package startup task, so it is removed with the
-package. If you previously used the portable build, turn off its start-with-
-Windows option before installing the Store package; both builds use the same
-single-instance name and settings folder.
+```
+%LOCALAPPDATA%\Packages\MO-Apps.PanelSeven_5j5pww6wyqrs6\LocalCache\Roaming\PanelSeven\settings.json
+%LOCALAPPDATA%\Packages\MO-Apps.PanelSeven_5j5pww6wyqrs6\LocalCache\Roaming\PanelSeven\clipboard.json
+```
+
+The gear button opens whichever folder applies. Plain JSON, safe to back up,
+inspect or delete. On first launch after the rename, existing settings and
+history are copied from the earlier working-title folders (left in place as a
+backup), and an existing start-with-Windows entry is moved to the new name.
+
+Uninstalling the package removes the app but does not delete these files; delete
+the package folder to reset Panel Seven completely. The start-with-Windows
+setting is a package startup task, so it is removed with the package. If you
+previously used the portable build, turn off its start-with-Windows option
+before installing the Store package: both builds use the same single-instance
+name, but the portable build's settings are not shared with the package.
 
 ## Architecture
 
